@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/booking_model.dart';
 import '../providers/booking_provider.dart';
 import '../widgets/booking_card.dart';
@@ -10,110 +11,63 @@ class BookingListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<BookingProvider>();
+    final bookingProvider = context.watch<BookingProvider>();
+    final isFreelancer = context.watch<AuthProvider>().isFreelancer;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Daftar Pemesanan (Booking)'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Segarkan',
-            onPressed: () => provider.loadBookings(),
-          ),
-        ],
+        title: Text(isFreelancer ? 'Kelola Booking' : 'Booking Saya'),
       ),
       body: Column(
         children: [
-          // Status Filter Tabs
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                _buildFilterChip(context, 'Semua', null, provider.statusFilter == null),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  context,
-                  'Menunggu',
-                  BookingStatus.pending,
-                  provider.statusFilter == BookingStatus.pending,
+                ChoiceChip(
+                  label: const Text('Semua'),
+                  selected: bookingProvider.statusFilter == null,
+                  onSelected: (_) => bookingProvider.filterByStatus(null),
                 ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  context,
-                  'Diproses',
-                  BookingStatus.inProgress,
-                  provider.statusFilter == BookingStatus.inProgress,
-                ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  context,
-                  'Selesai',
-                  BookingStatus.completed,
-                  provider.statusFilter == BookingStatus.completed,
-                ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  context,
-                  'Dibatalkan',
-                  BookingStatus.cancelled,
-                  provider.statusFilter == BookingStatus.cancelled,
+                ...BookingStatus.values.map(
+                  (s) => Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: ChoiceChip(
+                      label: Text(s.label),
+                      selected: bookingProvider.statusFilter == s,
+                      onSelected: (_) => bookingProvider.filterByStatus(s),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-
-          // List of Bookings
+          const SizedBox(height: 8),
           Expanded(
-            child: provider.isLoading
+            child: bookingProvider.isLoading
                 ? const Center(child: CircularProgressIndicator())
-                : provider.bookings.isEmpty
-                    ? const EmptyState(
-                        icon: Icons.calendar_today_outlined,
-                        title: 'Belum Ada Pemesanan',
-                        message: 'Pemesanan jasa akan muncul di sini sesuai status yang dipilih.',
-                      )
-                    : RefreshIndicator(
-                        onRefresh: () => provider.loadBookings(),
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          itemCount: provider.bookings.length,
-                          itemBuilder: (context, index) {
-                            final booking = provider.bookings[index];
-                            return BookingCard(
-                              booking: booking,
-                              onStatusChanged: (newStatus) {
-                                provider.updateStatus(booking.id, newStatus);
-                              },
-                            );
-                          },
-                        ),
+                : bookingProvider.bookings.isEmpty
+                    ? const EmptyState(message: 'Belum ada booking.')
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: bookingProvider.bookings.length,
+                        itemBuilder: (context, index) {
+                          final item = bookingProvider.bookings[index];
+                          return BookingCard(
+                            booking: item,
+                            isFreelancer: isFreelancer,
+                            onCancel: () => bookingProvider.updateStatus(item.id, BookingStatus.dibatalkan),
+                            onConfirm: () => bookingProvider.updateStatus(item.id, BookingStatus.diterima),
+                            onReject: () => bookingProvider.updateStatus(item.id, BookingStatus.ditolak),
+                            onUpdateProgress: (status) => bookingProvider.updateStatus(item.id, status),
+                          );
+                        },
                       ),
           ),
         ],
       ),
     );
   }
-
-  Widget _buildFilterChip(
-    BuildContext context,
-    String label,
-    BookingStatus? status,
-    bool isSelected,
-  ) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: isSelected,
-      onSelected: (_) {
-        context.read<BookingProvider>().filterByStatus(status);
-      },
-      selectedColor: Theme.of(context).colorScheme.primary,
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : const Color(0xFF475569),
-        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-      ),
-    );
-  }
 }
-

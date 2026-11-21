@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Environment & Sensitive Key Files (Keamanan agar tidak ter-push ke GitHub)
+.env
+*.env
+key.md
+

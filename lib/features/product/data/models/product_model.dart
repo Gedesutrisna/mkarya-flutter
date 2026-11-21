@@ -1,75 +1,61 @@
 class ProductModel {
-  final String id;
-  final String title;
+  final dynamic id;
+  final dynamic freelancerId;
+  final String freelancerName;
+  final String name;
   final String category;
   final String description;
   final double price;
-  final int deliveryTimeDays;
-  final String freelancerName;
+  final int estimatedDays;
+  final List<String> photos;
   final double rating;
   final DateTime createdAt;
 
   const ProductModel({
     required this.id,
-    required this.title,
+    this.freelancerId = 1,
+    required this.freelancerName,
+    String? name,
+    String? title,
     required this.category,
     required this.description,
     required this.price,
-    required this.deliveryTimeDays,
-    required this.freelancerName,
+    int? estimatedDays,
+    int? deliveryTimeDays,
+    this.photos = const [],
     this.rating = 5.0,
     required this.createdAt,
-  });
+  }) : name = name ?? title ?? '',
+       estimatedDays = estimatedDays ?? deliveryTimeDays ?? 1;
+
+  String get title => name;
+  int get deliveryTimeDays => estimatedDays;
 
   ProductModel copyWith({
-    String? id,
-    String? title,
+    dynamic id,
+    dynamic freelancerId,
+    String? freelancerName,
+    String? name,
     String? category,
     String? description,
     double? price,
-    int? deliveryTimeDays,
-    String? freelancerName,
+    int? estimatedDays,
+    List<String>? photos,
     double? rating,
     DateTime? createdAt,
   }) {
     return ProductModel(
       id: id ?? this.id,
-      title: title ?? this.title,
+      freelancerId: freelancerId ?? this.freelancerId,
+      freelancerName: freelancerName ?? this.freelancerName,
+      name: name ?? this.name,
       category: category ?? this.category,
       description: description ?? this.description,
       price: price ?? this.price,
-      deliveryTimeDays: deliveryTimeDays ?? this.deliveryTimeDays,
-      freelancerName: freelancerName ?? this.freelancerName,
+      estimatedDays: estimatedDays ?? this.estimatedDays,
+      photos: photos ?? this.photos,
       rating: rating ?? this.rating,
       createdAt: createdAt ?? this.createdAt,
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'category': category,
-      'description': description,
-      'price': price,
-      'deliveryTimeDays': deliveryTimeDays,
-      'freelancerName': freelancerName,
-      'rating': rating,
-      'createdAt': createdAt.toIso8601String(),
-    };
-  }
-
-  factory ProductModel.fromMap(Map<String, dynamic> map) {
-    return ProductModel(
-      id: map['id'] as String,
-      title: map['title'] as String,
-      category: map['category'] as String,
-      description: map['description'] as String,
-      price: (map['price'] as num).toDouble(),
-      deliveryTimeDays: (map['deliveryTimeDays'] as num).toInt(),
-      freelancerName: map['freelancerName'] as String,
-      rating: (map['rating'] as num?)?.toDouble() ?? 5.0,
-      createdAt: DateTime.parse(map['createdAt'] as String),
     );
   }
 }

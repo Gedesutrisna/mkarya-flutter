@@ -7,10 +7,6 @@ class CustomTextField extends StatelessWidget {
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
   final int maxLines;
-  final Widget? prefixIcon;
-  final Widget? suffixIcon;
-  final bool readOnly;
-  final VoidCallback? onTap;
 
   const CustomTextField({
     super.key,
@@ -20,10 +16,6 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.validator,
     this.maxLines = 1,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.readOnly = false,
-    this.onTap,
   });
 
   @override
@@ -33,11 +25,7 @@ class CustomTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF334155),
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -45,13 +33,10 @@ class CustomTextField extends StatelessWidget {
           keyboardType: keyboardType,
           validator: validator,
           maxLines: maxLines,
-          readOnly: readOnly,
-          onTap: onTap,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-            prefixIcon: prefixIcon,
-            suffixIcon: suffixIcon,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
       ],

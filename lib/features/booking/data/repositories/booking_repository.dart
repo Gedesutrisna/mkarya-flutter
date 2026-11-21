@@ -3,71 +3,67 @@ import '../models/booking_model.dart';
 abstract class IBookingRepository {
   Future<List<BookingModel>> getBookings();
   Future<void> createBooking(BookingModel booking);
-  Future<void> updateBookingStatus(String bookingId, BookingStatus newStatus);
+  Future<void> updateStatus(dynamic bookingId, BookingStatus status, {String? rejectNote});
+  Future<void> markPaid(dynamic bookingId);
+  Future<void> markReviewed(dynamic bookingId);
 }
 
 class BookingRepository implements IBookingRepository {
   final List<BookingModel> _bookings = [
     BookingModel(
-      id: 'book-101',
-      productId: 'prod-001',
-      productTitle: 'Desain UI/UX Mobile App Modern',
+      id: 1,
+      clientName: 'Budi Santoso',
       freelancerName: 'Ahmad Fauzi',
-      clientName: 'PT Inovasi Digital',
-      clientContact: '081234567890',
-      clientNotes: 'Mohon fokus pada desain e-commerce dengan warna hijau tosca.',
-      price: 750000,
-      bookingDate: DateTime.now().subtract(const Duration(days: 4)),
-      targetCompletionDate: DateTime.now().add(const Duration(days: 1)),
-      status: BookingStatus.completed,
-    ),
-    BookingModel(
-      id: 'book-102',
-      productId: 'prod-002',
-      productTitle: 'Pembuatan Website Landing Page Responsif',
-      freelancerName: 'Rian Pratama',
-      clientName: 'Coffee Shop Senja',
-      clientContact: '085678901234',
-      clientNotes: 'Butuh halaman menu dan integrasi link WhatsApp pemesanan.',
-      price: 1200000,
+      serviceId: 1,
+      serviceTitle: 'Desain UI/UX Mobile App',
+      totalPrice: 750000,
       bookingDate: DateTime.now().subtract(const Duration(days: 2)),
-      targetCompletionDate: DateTime.now().add(const Duration(days: 5)),
-      status: BookingStatus.inProgress,
+      notes: 'Desain aplikasi fintech.',
+      status: BookingStatus.selesai,
+      isPaid: true,
     ),
     BookingModel(
-      id: 'book-103',
-      productId: 'prod-003',
-      productTitle: 'Optimasi & Bug Fix Flutter Mobile',
-      freelancerName: 'Dina Kusuma',
-      clientName: 'Startup Edukasi Pintar',
-      clientContact: '087812345678',
-      clientNotes: 'Ada error pada parsing JSON state management.',
-      price: 500000,
-      bookingDate: DateTime.now().subtract(const Duration(hours: 6)),
-      targetCompletionDate: DateTime.now().add(const Duration(days: 2)),
+      id: 2,
+      clientName: 'Budi Santoso',
+      freelancerName: 'Ahmad Fauzi',
+      serviceId: 2,
+      serviceTitle: 'Pembuatan Landing Page',
+      totalPrice: 1200000,
+      bookingDate: DateTime.now().subtract(const Duration(days: 1)),
+      notes: 'Landing page portofolio.',
       status: BookingStatus.pending,
     ),
   ];
 
   @override
   Future<List<BookingModel>> getBookings() async {
-    await Future.delayed(const Duration(milliseconds: 100));
     return List.unmodifiable(_bookings);
   }
 
   @override
   Future<void> createBooking(BookingModel booking) async {
-    await Future.delayed(const Duration(milliseconds: 100));
     _bookings.insert(0, booking);
   }
 
   @override
-  Future<void> updateBookingStatus(String bookingId, BookingStatus newStatus) async {
-    await Future.delayed(const Duration(milliseconds: 100));
-    final index = _bookings.indexWhere((b) => b.id == bookingId);
-    if (index != -1) {
-      _bookings[index] = _bookings[index].copyWith(status: newStatus);
+  Future<void> updateStatus(dynamic bookingId, BookingStatus status, {String? rejectNote}) async {
+    final i = _bookings.indexWhere((b) => b.id == bookingId);
+    if (i != -1) {
+      _bookings[i] = _bookings[i].copyWith(status: status, rejectNote: rejectNote);
     }
   }
-}
 
+  Future<void> cancelBookingByClient(dynamic bookingId) => updateStatus(bookingId, BookingStatus.dibatalkan);
+
+  @override
+  Future<void> markPaid(dynamic bookingId) async {
+    final i = _bookings.indexWhere((b) => b.id == bookingId);
+    if (i != -1) _bookings[i] = _bookings[i].copyWith(isPaid: true);
+  }
+
+  @override
+  Future<void> markReviewed(dynamic bookingId) async {
+    final i = _bookings.indexWhere((b) => b.id == bookingId);
+    if (i != -1) _bookings[i] = _bookings[i].copyWith(hasReviewed: true);
+  }
+}

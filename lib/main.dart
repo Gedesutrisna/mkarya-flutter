@@ -31,11 +31,7 @@ class MKaryaApp extends StatelessWidget {
   final IProductRepository? productRepository;
   final IBookingRepository? bookingRepository;
 
-  const MKaryaApp({
-    super.key,
-    this.productRepository,
-    this.bookingRepository,
-  });
+  const MKaryaApp({super.key, this.productRepository, this.bookingRepository});
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +41,21 @@ class MKaryaApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => ProductProvider(repository: prodRepo)),
-        ChangeNotifierProvider(create: (_) => BookingProvider(repository: bookRepo)),
-        ChangeNotifierProvider(create: (_) => PaymentProvider(repository: PaymentRepository())),
-        ChangeNotifierProvider(create: (_) => ReviewProvider(repository: ReviewRepository())),
-        ChangeNotifierProvider(create: (_) => ReportProvider(bookingRepository: bookRepo)),
+        ChangeNotifierProvider(
+          create: (_) => ProductProvider(repository: prodRepo),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => BookingProvider(repository: bookRepo),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => PaymentProvider(repository: PaymentRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ReviewProvider(repository: ReviewRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ReportProvider(bookingRepository: bookRepo),
+        ),
       ],
       child: MaterialApp(
         title: 'mKarya',
@@ -112,14 +118,32 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         },
         destinations: isFreelancer
             ? const [
-                NavigationDestination(icon: Icon(Icons.receipt), label: 'Booking'),
-                NavigationDestination(icon: Icon(Icons.add), label: 'Input Jasa'),
-                NavigationDestination(icon: Icon(Icons.analytics), label: 'Laporan'),
+                NavigationDestination(
+                  icon: Icon(Icons.receipt),
+                  label: 'Booking',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.add),
+                  label: 'Input Jasa',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.analytics),
+                  label: 'Laporan',
+                ),
               ]
             : const [
-                NavigationDestination(icon: Icon(Icons.store), label: 'Katalog'),
-                NavigationDestination(icon: Icon(Icons.receipt), label: 'Booking'),
-                NavigationDestination(icon: Icon(Icons.history), label: 'Riwayat'),
+                NavigationDestination(
+                  icon: Icon(Icons.store),
+                  label: 'Katalog',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.receipt),
+                  label: 'Booking',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.history),
+                  label: 'Riwayat',
+                ),
               ],
       ),
     );

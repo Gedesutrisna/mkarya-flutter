@@ -59,4 +59,3 @@ class AppEmptyState extends StatelessWidget {
     );
   }
 }
-

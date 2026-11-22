@@ -2,22 +2,13 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-enum AppStatusType {
-  pending,
-  active,
-  completed,
-  cancelled,
-}
+enum AppStatusType { pending, active, completed, cancelled }
 
 class AppStatusChip extends StatelessWidget {
   final String label;
   final AppStatusType type;
 
-  const AppStatusChip({
-    super.key,
-    required this.label,
-    required this.type,
-  });
+  const AppStatusChip({super.key, required this.label, required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -93,4 +84,3 @@ class AppSkillTag extends StatelessWidget {
     );
   }
 }
-

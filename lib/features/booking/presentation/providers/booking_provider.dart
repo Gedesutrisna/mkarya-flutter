@@ -5,7 +5,8 @@ import '../../data/repositories/booking_repository.dart';
 class BookingProvider extends ChangeNotifier {
   final IBookingRepository _repository;
 
-  BookingProvider({required IBookingRepository repository}) : _repository = repository {
+  BookingProvider({required IBookingRepository repository})
+    : _repository = repository {
     loadBookings();
   }
 
@@ -41,13 +42,19 @@ class BookingProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<void> updateStatus(dynamic id, BookingStatus status, {String? rejectNote}) async {
+  Future<void> updateStatus(
+    dynamic id,
+    BookingStatus status, {
+    String? rejectNote,
+  }) async {
     await _repository.updateStatus(id, status, rejectNote: rejectNote);
     await loadBookings();
   }
 
-  Future<void> confirmBooking(dynamic id) => updateStatus(id, BookingStatus.diterima);
-  Future<void> cancelBooking(dynamic id) => updateStatus(id, BookingStatus.dibatalkan);
+  Future<void> confirmBooking(dynamic id) =>
+      updateStatus(id, BookingStatus.diterima);
+  Future<void> cancelBooking(dynamic id) =>
+      updateStatus(id, BookingStatus.dibatalkan);
 
   Future<void> markPaid(dynamic id) async {
     await _repository.markPaid(id);

@@ -20,4 +20,3 @@ class AppSpacing {
   static const double buttonHeight = 48.0;
   static const double inputHeight = 48.0;
 }
-

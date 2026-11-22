@@ -41,4 +41,3 @@ class AppHeader extends StatelessWidget {
     );
   }
 }
-

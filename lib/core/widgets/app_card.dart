@@ -29,10 +29,7 @@ class AppCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -74,7 +71,11 @@ class AppProjectCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.muted),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: AppColors.muted,
+              ),
               const SizedBox(width: 6),
               Text(dateText, style: AppTextStyles.caption),
             ],
@@ -163,7 +164,10 @@ class AppFreelancerCard extends StatelessWidget {
               const SizedBox(width: 12),
               const Icon(Icons.star, size: 14, color: Colors.amber),
               const SizedBox(width: 4),
-              Text('$rating · $completedProjects proyek', style: AppTextStyles.caption),
+              Text(
+                '$rating · $completedProjects proyek',
+                style: AppTextStyles.caption,
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -190,7 +194,11 @@ class AppFreelancerCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(Icons.arrow_forward, size: 14, color: AppColors.ink),
+                  const Icon(
+                    Icons.arrow_forward,
+                    size: 14,
+                    color: AppColors.ink,
+                  ),
                 ],
               ),
             ],
@@ -200,4 +208,3 @@ class AppFreelancerCard extends StatelessWidget {
     );
   }
 }
-

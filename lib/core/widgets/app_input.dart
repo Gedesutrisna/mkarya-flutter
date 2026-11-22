@@ -54,7 +54,10 @@ class AppInput extends StatelessWidget {
             hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
             filled: true,
             fillColor: AppColors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             enabledBorder: OutlineInputBorder(
@@ -102,4 +105,3 @@ class AppSearchField extends StatelessWidget {
     );
   }
 }
-

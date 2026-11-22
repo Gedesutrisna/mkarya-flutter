@@ -59,8 +59,17 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(widget.product.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text('Freelancer: ${widget.product.freelancerName}', style: const TextStyle(color: Colors.grey)),
+              Text(
+                widget.product.name,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'Freelancer: ${widget.product.freelancerName}',
+                style: const TextStyle(color: Colors.grey),
+              ),
               const SizedBox(height: 16),
               CustomTextField(
                 label: 'Catatan Kebutuhan',

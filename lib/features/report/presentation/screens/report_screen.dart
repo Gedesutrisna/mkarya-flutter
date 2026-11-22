@@ -34,7 +34,10 @@ class ReportScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Total Pendapatan: ${Formatters.currency(summary.totalRevenue)}',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Row(
@@ -65,7 +68,9 @@ class ReportScreen extends StatelessWidget {
                           child: ListTile(
                             title: Text(item.serviceTitle),
                             subtitle: Text('Status: ${item.status.label}'),
-                            trailing: Text(Formatters.currency(item.totalPrice)),
+                            trailing: Text(
+                              Formatters.currency(item.totalPrice),
+                            ),
                           ),
                         );
                       }).toList(),

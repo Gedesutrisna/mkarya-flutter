@@ -36,16 +36,18 @@ void main() {
       expect(products.first.id, 'prod-test-01');
     });
 
-    test('ProductProvider harus memfilter produk berdasarkan kategori', () async {
-      final provider = ProductProvider(repository: repository);
-      await provider.loadProducts();
+    test(
+      'ProductProvider harus memfilter produk berdasarkan kategori',
+      () async {
+        final provider = ProductProvider(repository: repository);
+        await provider.loadProducts();
 
-      provider.setCategory('Design');
-      final filtered = provider.products;
-      for (final item in filtered) {
-        expect(item.category.toLowerCase(), 'design');
-      }
-    });
+        provider.setCategory('Design');
+        final filtered = provider.products;
+        for (final item in filtered) {
+          expect(item.category.toLowerCase(), 'design');
+        }
+      },
+    );
   });
 }
-

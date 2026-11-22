@@ -6,15 +6,33 @@ class AppNotification {
   AppNotification._();
 
   static void showSuccess(BuildContext context, String message) {
-    _show(context, message, AppColors.success, AppColors.white, Icons.check_circle_outline);
+    _show(
+      context,
+      message,
+      AppColors.success,
+      AppColors.white,
+      Icons.check_circle_outline,
+    );
   }
 
   static void showError(BuildContext context, String message) {
-    _show(context, message, AppColors.danger, AppColors.white, Icons.error_outline);
+    _show(
+      context,
+      message,
+      AppColors.danger,
+      AppColors.white,
+      Icons.error_outline,
+    );
   }
 
   static void showWarning(BuildContext context, String message) {
-    _show(context, message, AppColors.warning, AppColors.ink, Icons.warning_amber_outlined);
+    _show(
+      context,
+      message,
+      AppColors.warning,
+      AppColors.ink,
+      Icons.warning_amber_outlined,
+    );
   }
 
   static void _show(
@@ -37,7 +55,10 @@ class AppNotification {
             Expanded(
               child: Text(
                 message,
-                style: AppTextStyles.body.copyWith(color: fg, fontWeight: FontWeight.w600),
+                style: AppTextStyles.body.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -46,4 +67,3 @@ class AppNotification {
     );
   }
 }
-

@@ -14,14 +14,12 @@ class ProductListScreen extends StatelessWidget {
     final provider = context.watch<ProductProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Katalog Jasa'),
-      ),
+      appBar: AppBar(title: const Text('Katalog Jasa')),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProductFormScreen()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ProductFormScreen()));
         },
         child: const Icon(Icons.add),
       ),
@@ -51,24 +49,25 @@ class ProductListScreen extends StatelessWidget {
             child: provider.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : provider.products.isEmpty
-                    ? const EmptyState(message: 'Belum ada jasa.')
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: provider.products.length,
-                        itemBuilder: (context, index) {
-                          final item = provider.products[index];
-                          return ProductCard(
-                            product: item,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ProductDetailScreen(product: item),
-                                ),
-                              );
-                            },
+                ? const EmptyState(message: 'Belum ada jasa.')
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: provider.products.length,
+                    itemBuilder: (context, index) {
+                      final item = provider.products[index];
+                      return ProductCard(
+                        product: item,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ProductDetailScreen(product: item),
+                            ),
                           );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

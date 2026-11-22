@@ -49,22 +49,32 @@ class BookingListScreen extends StatelessWidget {
             child: bookingProvider.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : bookingProvider.bookings.isEmpty
-                    ? const EmptyState(message: 'Belum ada booking.')
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: bookingProvider.bookings.length,
-                        itemBuilder: (context, index) {
-                          final item = bookingProvider.bookings[index];
-                          return BookingCard(
-                            booking: item,
-                            isFreelancer: isFreelancer,
-                            onCancel: () => bookingProvider.updateStatus(item.id, BookingStatus.dibatalkan),
-                            onConfirm: () => bookingProvider.updateStatus(item.id, BookingStatus.diterima),
-                            onReject: () => bookingProvider.updateStatus(item.id, BookingStatus.ditolak),
-                            onUpdateProgress: (status) => bookingProvider.updateStatus(item.id, status),
-                          );
-                        },
-                      ),
+                ? const EmptyState(message: 'Belum ada booking.')
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: bookingProvider.bookings.length,
+                    itemBuilder: (context, index) {
+                      final item = bookingProvider.bookings[index];
+                      return BookingCard(
+                        booking: item,
+                        isFreelancer: isFreelancer,
+                        onCancel: () => bookingProvider.updateStatus(
+                          item.id,
+                          BookingStatus.dibatalkan,
+                        ),
+                        onConfirm: () => bookingProvider.updateStatus(
+                          item.id,
+                          BookingStatus.diterima,
+                        ),
+                        onReject: () => bookingProvider.updateStatus(
+                          item.id,
+                          BookingStatus.ditolak,
+                        ),
+                        onUpdateProgress: (status) =>
+                            bookingProvider.updateStatus(item.id, status),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

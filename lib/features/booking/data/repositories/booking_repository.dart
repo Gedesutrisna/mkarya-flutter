@@ -3,7 +3,11 @@ import '../models/booking_model.dart';
 abstract class IBookingRepository {
   Future<List<BookingModel>> getBookings();
   Future<void> createBooking(BookingModel booking);
-  Future<void> updateStatus(dynamic bookingId, BookingStatus status, {String? rejectNote});
+  Future<void> updateStatus(
+    dynamic bookingId,
+    BookingStatus status, {
+    String? rejectNote,
+  });
   Future<void> markPaid(dynamic bookingId);
   Future<void> markReviewed(dynamic bookingId);
 }
@@ -46,14 +50,22 @@ class BookingRepository implements IBookingRepository {
   }
 
   @override
-  Future<void> updateStatus(dynamic bookingId, BookingStatus status, {String? rejectNote}) async {
+  Future<void> updateStatus(
+    dynamic bookingId,
+    BookingStatus status, {
+    String? rejectNote,
+  }) async {
     final i = _bookings.indexWhere((b) => b.id == bookingId);
     if (i != -1) {
-      _bookings[i] = _bookings[i].copyWith(status: status, rejectNote: rejectNote);
+      _bookings[i] = _bookings[i].copyWith(
+        status: status,
+        rejectNote: rejectNote,
+      );
     }
   }
 
-  Future<void> cancelBookingByClient(dynamic bookingId) => updateStatus(bookingId, BookingStatus.dibatalkan);
+  Future<void> cancelBookingByClient(dynamic bookingId) =>
+      updateStatus(bookingId, BookingStatus.dibatalkan);
 
   @override
   Future<void> markPaid(dynamic bookingId) async {

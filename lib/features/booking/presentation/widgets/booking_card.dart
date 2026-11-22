@@ -37,7 +37,10 @@ class BookingCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     booking.serviceTitle,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
                 Text(
@@ -50,17 +53,28 @@ class BookingCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text('Klien: ${booking.clientName} | Freelancer: ${booking.freelancerName}',
-                style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            Text(
+              'Klien: ${booking.clientName} | Freelancer: ${booking.freelancerName}',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
             if (booking.notes.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('"${booking.notes}"', style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+              Text(
+                '"${booking.notes}"',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ],
             const Divider(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(Formatters.currency(booking.totalPrice), style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  Formatters.currency(booking.totalPrice),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 _buildActions(context),
               ],
             ),
@@ -93,15 +107,25 @@ class BookingCard extends StatelessWidget {
       if (booking.status == BookingStatus.selesai && !booking.isPaid) {
         return ElevatedButton(
           onPressed: () {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => FakePaymentScreen(booking: booking)));
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => FakePaymentScreen(booking: booking),
+              ),
+            );
           },
           child: const Text('Bayar'),
         );
       }
-      if (booking.status == BookingStatus.selesai && booking.isPaid && !booking.hasReviewed) {
+      if (booking.status == BookingStatus.selesai &&
+          booking.isPaid &&
+          !booking.hasReviewed) {
         return ElevatedButton(
           onPressed: () {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreateReviewScreen(booking: booking)));
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => CreateReviewScreen(booking: booking),
+              ),
+            );
           },
           child: const Text('Review'),
         );

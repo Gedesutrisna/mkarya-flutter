@@ -18,22 +18,34 @@ class ProductDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(product.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              product.name,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 6),
-            Text('${product.category} • ${product.freelancerName}', style: const TextStyle(color: Colors.grey)),
+            Text(
+              '${product.category} • ${product.freelancerName}',
+              style: const TextStyle(color: Colors.grey),
+            ),
             const SizedBox(height: 16),
             Text(product.description),
             const SizedBox(height: 16),
             Text(
               Formatters.currency(product.price),
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).primaryColor),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).primaryColor,
+              ),
             ),
             const Spacer(),
             CustomButton(
               label: 'Booking Jasa',
               onPressed: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => CreateBookingScreen(product: product)),
+                  MaterialPageRoute(
+                    builder: (_) => CreateBookingScreen(product: product),
+                  ),
                 );
               },
             ),

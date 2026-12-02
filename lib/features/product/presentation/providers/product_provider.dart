@@ -13,10 +13,21 @@ class ProductProvider extends ChangeNotifier {
   List<ProductModel> _products = [];
   bool _isLoading = false;
   String _selectedCategory = 'Semua';
+  String _searchQuery = '';
 
   List<ProductModel> get products {
-    if (_selectedCategory == 'Semua') return _products;
-    return _products.where((p) => p.category == _selectedCategory).toList();
+    return _products.where((p) {
+      final matchesCategory =
+          _selectedCategory == 'Semua' || p.category == _selectedCategory;
+      final q = _searchQuery.trim().toLowerCase();
+      final matchesQuery =
+          q.isEmpty ||
+          p.name.toLowerCase().contains(q) ||
+          p.description.toLowerCase().contains(q) ||
+          p.freelancerName.toLowerCase().contains(q) ||
+          p.category.toLowerCase().contains(q);
+      return matchesCategory && matchesQuery;
+    }).toList();
   }
 
   List<String> get categories => [
@@ -29,6 +40,7 @@ class ProductProvider extends ChangeNotifier {
   ];
   bool get isLoading => _isLoading;
   String get selectedCategory => _selectedCategory;
+  String get searchQuery => _searchQuery;
 
   Future<void> loadProducts() async {
     _isLoading = true;
@@ -40,6 +52,11 @@ class ProductProvider extends ChangeNotifier {
 
   void setCategory(String category) {
     _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
     notifyListeners();
   }
 

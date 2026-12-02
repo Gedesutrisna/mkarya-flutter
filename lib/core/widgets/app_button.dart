@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/responsive.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, danger }
 
@@ -54,25 +55,35 @@ class AppButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[icon!, const SizedBox(width: 8)],
-        Text(label, style: AppTextStyles.button.copyWith(color: fg)),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
+            style: AppTextStyles.button.copyWith(color: fg),
+          ),
+        ),
       ],
     );
 
-    return SizedBox(
-      height: height,
-      width: isFullWidth ? double.infinity : null,
-      child: Material(
-        color: onPressed == null ? AppColors.soft : bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          side: border,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Center(child: content),
+    return ClampedTextScale(
+      child: SizedBox(
+        height: height,
+        width: isFullWidth ? double.infinity : null,
+        child: Material(
+          color: onPressed == null ? AppColors.soft : bg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+            side: border,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Center(child: content),
+            ),
           ),
         ),
       ),

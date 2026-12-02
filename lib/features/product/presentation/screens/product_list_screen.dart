@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/utils/responsive.dart';
+import '../../../../core/widgets/app_components.dart';
 import '../providers/product_provider.dart';
 import '../widgets/product_card.dart';
 import 'product_detail_screen.dart';
@@ -12,33 +13,63 @@ class ProductListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ProductProvider>();
+    final pagePad = Responsive.pagePadding(context, hasFloatingNav: true);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Katalog Jasa')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ProductFormScreen()));
-        },
-        child: const Icon(Icons.add),
-      ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AppHeader(
+            title: 'Katalog Jasa',
+            subtitle: 'Temukan freelancer terbaik untuk proyekmu',
+            actions: [
+              AppButton(
+                label: 'Tambah',
+                icon: const Icon(Icons.add, size: 16, color: AppColors.ink),
+                variant: AppButtonVariant.primary,
+                isFullWidth: false,
+                height: 36,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ProductFormScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: () => provider.loadProducts(),
+                icon: const Icon(Icons.refresh, color: AppColors.ink),
+              ),
+            ],
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: Responsive.horizontalPadding(context),
+            ),
+            child: AppSearchField(
+              hint: 'Cari jasa atau keahlian...',
+              onChanged: provider.setSearchQuery,
+            ),
+          ),
+          const SizedBox(height: 12),
           SizedBox(
-            height: 48,
+            height: 36,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: Responsive.horizontalPadding(context),
+              ),
               itemCount: provider.categories.length,
               itemBuilder: (context, index) {
                 final cat = provider.categories[index];
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(cat),
-                    selected: provider.selectedCategory == cat,
-                    onSelected: (_) => provider.setCategory(cat),
+                  child: AppSkillTag(
+                    label: cat,
+                    isSelected: provider.selectedCategory == cat,
+                    onTap: () => provider.setCategory(cat),
                   ),
                 );
               },
@@ -49,24 +80,32 @@ class ProductListScreen extends StatelessWidget {
             child: provider.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : provider.products.isEmpty
-                ? const EmptyState(message: 'Belum ada jasa.')
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: provider.products.length,
-                    itemBuilder: (context, index) {
-                      final item = provider.products[index];
-                      return ProductCard(
-                        product: item,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ProductDetailScreen(product: item),
-                            ),
-                          );
-                        },
-                      );
-                    },
+                ? const AppEmptyState(
+                    icon: Icons.storefront_outlined,
+                    title: 'Belum Ada Jasa',
+                    description:
+                        'Coba ubah kata kunci pencarian atau pilih kategori lain.',
+                  )
+                : RefreshIndicator(
+                    onRefresh: provider.loadProducts,
+                    child: ListView.builder(
+                      padding: pagePad.copyWith(top: 4),
+                      itemCount: provider.products.length,
+                      itemBuilder: (context, index) {
+                        final item = provider.products[index];
+                        return ProductCard(
+                          product: item,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ProductDetailScreen(product: item),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

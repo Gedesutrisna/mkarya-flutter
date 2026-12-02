@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'core/config/supabase_config.dart';
+import 'core/theme/app_colors.dart';
+import 'core/theme/app_text_styles.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/responsive.dart';
+import 'core/widgets/floating_pill_nav.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/booking/data/repositories/booking_repository.dart';
 import 'features/booking/presentation/providers/booking_provider.dart';
@@ -95,56 +99,107 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ];
 
     final screens = isFreelancer ? freelancerScreens : clientScreens;
+    final activeIndex = _currentIndex.clamp(0, screens.length - 1);
+    final navSideInset = Responsive.isCompact(context) ? 12.0 : 16.0;
+
+    final navItems = isFreelancer
+        ? const [
+            FloatingNavItem(
+              icon: Icons.receipt_long_outlined,
+              activeIcon: Icons.receipt_long,
+              label: 'Booking',
+            ),
+            FloatingNavItem(
+              icon: Icons.add_box_outlined,
+              activeIcon: Icons.add_box,
+              label: 'Input Jasa',
+            ),
+            FloatingNavItem(
+              icon: Icons.analytics_outlined,
+              activeIcon: Icons.analytics,
+              label: 'Laporan',
+            ),
+          ]
+        : const [
+            FloatingNavItem(
+              icon: Icons.storefront_outlined,
+              activeIcon: Icons.storefront,
+              label: 'Katalog',
+            ),
+            FloatingNavItem(
+              icon: Icons.receipt_long_outlined,
+              activeIcon: Icons.receipt_long,
+              label: 'Booking',
+            ),
+            FloatingNavItem(
+              icon: Icons.history_outlined,
+              activeIcon: Icons.history,
+              label: 'Riwayat',
+            ),
+          ];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isFreelancer ? 'mKarya (Freelancer)' : 'mKarya (Client)'),
+        title: Text(
+          isFreelancer ? 'mKarya (Freelancer)' : 'mKarya (Client)',
+          style: AppTextStyles.section,
+        ),
         actions: [
-          TextButton(
-            onPressed: () {
-              auth.toggleRole();
-              setState(() => _currentIndex = 0);
-            },
-            child: Text(isFreelancer ? 'Ke Client' : 'Ke Freelancer'),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.soft,
+                foregroundColor: AppColors.ink,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              onPressed: () {
+                auth.toggleRole();
+                setState(() => _currentIndex = 0);
+              },
+              icon: Icon(
+                isFreelancer ? Icons.person_outline : Icons.work_outline,
+                size: 16,
+              ),
+              label: Text(
+                isFreelancer ? 'Ke Client' : 'Ke Freelancer',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      body: screens[_currentIndex.clamp(0, screens.length - 1)],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex.clamp(0, screens.length - 1),
-        onDestinationSelected: (i) {
-          if (i == 2) context.read<ReportProvider>().generateReport();
-          setState(() => _currentIndex = i);
-        },
-        destinations: isFreelancer
-            ? const [
-                NavigationDestination(
-                  icon: Icon(Icons.receipt),
-                  label: 'Booking',
+      body: Stack(
+        children: [
+          Positioned.fill(child: screens[activeIndex]),
+          Positioned(
+            left: navSideInset,
+            right: navSideInset,
+            bottom: 12,
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: FloatingPillNav(
+                  items: navItems,
+                  currentIndex: activeIndex,
+                  onTap: (i) {
+                    if (i == 2) context.read<ReportProvider>().generateReport();
+                    setState(() => _currentIndex = i);
+                  },
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.add),
-                  label: 'Input Jasa',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.analytics),
-                  label: 'Laporan',
-                ),
-              ]
-            : const [
-                NavigationDestination(
-                  icon: Icon(Icons.store),
-                  label: 'Katalog',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.receipt),
-                  label: 'Booking',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.history),
-                  label: 'Riwayat',
-                ),
-              ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

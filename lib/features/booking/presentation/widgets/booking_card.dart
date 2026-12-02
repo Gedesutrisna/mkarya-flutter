@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_components.dart';
 import '../../../payment/presentation/screens/fake_payment_screen.dart';
 import '../../../review/presentation/screens/create_review_screen.dart';
 import '../../data/models/booking_model.dart';
@@ -24,56 +25,108 @@ class BookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
                     booking.serviceTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                    style: AppTextStyles.card,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AppStatusChip(
+                  label: booking.status.label,
+                  type: _statusType(booking.status),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 14,
+                  color: AppColors.muted,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  Formatters.date(booking.bookingDate),
+                  style: AppTextStyles.caption,
+                ),
+                if (booking.status == BookingStatus.selesai) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: booking.isPaid ? AppColors.soft : AppColors.bg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      booking.isPaid ? 'Lunas' : 'Belum Lunas',
+                      style: AppTextStyles.caption.copyWith(
+                        color: booking.isPaid
+                            ? AppColors.ink
+                            : AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  booking.status.label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: _statusColor(booking.status),
-                  ),
-                ),
+                ],
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              'Klien: ${booking.clientName} | Freelancer: ${booking.freelancerName}',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              'Klien: ${booking.clientName} • Freelancer: ${booking.freelancerName}',
+              style: AppTextStyles.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             if (booking.notes.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 '"${booking.notes}"',
-                style: const TextStyle(
-                  fontSize: 12,
+                style: AppTextStyles.caption.copyWith(
                   fontStyle: FontStyle.italic,
+                  color: AppColors.ink,
                 ),
               ),
             ],
-            const Divider(height: 16),
+            if (booking.status == BookingStatus.ditolak &&
+                booking.rejectNote != null &&
+                booking.rejectNote!.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Alasan penolakan: ${booking.rejectNote}',
+                style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+              ),
+            ],
+            const Divider(height: 20, color: AppColors.soft),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  Formatters.currency(booking.totalPrice),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Total Biaya', style: AppTextStyles.caption),
+                      Text(
+                        Formatters.currency(booking.totalPrice),
+                        style: AppTextStyles.card,
+                      ),
+                    ],
+                  ),
                 ),
                 _buildActions(context),
               ],
@@ -84,28 +137,38 @@ class BookingCard extends StatelessWidget {
     );
   }
 
-  Color _statusColor(BookingStatus status) {
+  AppStatusType _statusType(BookingStatus status) {
     switch (status) {
       case BookingStatus.pending:
-        return Colors.orange;
+        return AppStatusType.pending;
       case BookingStatus.diterima:
       case BookingStatus.dikerjakan:
-        return Colors.blue;
+        return AppStatusType.active;
       case BookingStatus.selesai:
-        return Colors.green;
+        return AppStatusType.completed;
       case BookingStatus.ditolak:
       case BookingStatus.dibatalkan:
-        return Colors.red;
+        return AppStatusType.cancelled;
     }
   }
 
   Widget _buildActions(BuildContext context) {
     if (!isFreelancer) {
       if (booking.status == BookingStatus.pending) {
-        return OutlinedButton(onPressed: onCancel, child: const Text('Batal'));
+        return AppButton(
+          label: 'Batal',
+          variant: AppButtonVariant.outlined,
+          isFullWidth: false,
+          height: 38,
+          onPressed: onCancel,
+        );
       }
       if (booking.status == BookingStatus.selesai && !booking.isPaid) {
-        return ElevatedButton(
+        return AppButton(
+          label: 'Bayar',
+          variant: AppButtonVariant.primary,
+          isFullWidth: false,
+          height: 38,
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -113,13 +176,16 @@ class BookingCard extends StatelessWidget {
               ),
             );
           },
-          child: const Text('Bayar'),
         );
       }
       if (booking.status == BookingStatus.selesai &&
           booking.isPaid &&
           !booking.hasReviewed) {
-        return ElevatedButton(
+        return AppButton(
+          label: 'Beri Review',
+          variant: AppButtonVariant.secondary,
+          isFullWidth: false,
+          height: 38,
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -127,7 +193,6 @@ class BookingCard extends StatelessWidget {
               ),
             );
           },
-          child: const Text('Review'),
         );
       }
     } else {
@@ -135,22 +200,40 @@ class BookingCard extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            OutlinedButton(onPressed: onReject, child: const Text('Tolak')),
+            AppButton(
+              label: 'Tolak',
+              variant: AppButtonVariant.outlined,
+              isFullWidth: false,
+              height: 38,
+              onPressed: onReject,
+            ),
             const SizedBox(width: 8),
-            ElevatedButton(onPressed: onConfirm, child: const Text('Terima')),
+            AppButton(
+              label: 'Konfirmasi',
+              variant: AppButtonVariant.primary,
+              isFullWidth: false,
+              height: 38,
+              onPressed: onConfirm,
+            ),
           ],
         );
       }
       if (booking.status == BookingStatus.diterima) {
-        return ElevatedButton(
+        return AppButton(
+          label: 'Kerjakan',
+          variant: AppButtonVariant.primary,
+          isFullWidth: false,
+          height: 38,
           onPressed: () => onUpdateProgress?.call(BookingStatus.dikerjakan),
-          child: const Text('Kerjakan'),
         );
       }
       if (booking.status == BookingStatus.dikerjakan) {
-        return ElevatedButton(
+        return AppButton(
+          label: 'Selesai',
+          variant: AppButtonVariant.primary,
+          isFullWidth: false,
+          height: 38,
           onPressed: () => onUpdateProgress?.call(BookingStatus.selesai),
-          child: const Text('Selesai'),
         );
       }
     }
